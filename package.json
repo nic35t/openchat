@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "dotenv": "^17.2.0",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "mongodb": "^6.8.0"
+  },
+  "scripts": {
+    "build": "npm run build --prefix frontend",
+    "start": "node server.js"
+  }
+}
