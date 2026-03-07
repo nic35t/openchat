@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { PlacesModule } from './places/places.module';
 import { PollingModule } from './polling/polling.module';
+import { AlertsModule } from './alerts/alerts.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
@@ -21,6 +22,7 @@ import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
     UsersModule,
     PlacesModule,
     PollingModule,
+    AlertsModule,
   ],
   providers: [
     {
