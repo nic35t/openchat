@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  kakao
+  naver
+  phone
+}
+
+enum PlanType {
+  free
+  premium
+  family
+}
+
+enum AgeGroup {
+  age_0_2  @map("0_2")
+  age_3_5  @map("3_5")
+  age_6_8  @map("6_8")
+  age_9_10 @map("9_10")
+}
+
+enum PlaceCategory {
+  palace
+  park
+  theme
+  museum
+  shopping
+  aquarium
+}
+
+enum DataSource {
+  seoul_api
+  sk_puzzle
+  both
+}
+
+enum AlertChannel {
+  push
+  kakao
+  both
+}
+
+enum AlertLogStatus {
+  sent
+  failed
+  fallback
+}
+
+model User {
+  id             String         @id @default(uuid())
+  email          String?        @unique
+  phone          String?        @unique
+  authProvider   AuthProvider   @map("auth_provider")
+  providerId     String?        @map("provider_id") @db.VarChar(200)
+  homeLat        Decimal?       @map("home_lat") @db.Decimal(10, 7)
+  homeLng        Decimal?       @map("home_lng") @db.Decimal(10, 7)
+  homeAddress    String?        @map("home_address") @db.VarChar(200)
+  pushToken      String?        @map("push_token") @db.VarChar(512)
+  kakaoChannel   Boolean        @default(false) @map("kakao_channel")
+  plan           PlanType       @default(free)
+  interests      PlaceCategory[]
+  alertChannel   AlertChannel?  @map("alert_channel")
+  onboardingDone Boolean        @default(false) @map("onboarding_done")
+  refreshToken   String?        @map("refresh_token") @db.VarChar(512)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  children       Child[]
+  alerts         Alert[]
+  favorites      Favorite[]
+  visitLogs      VisitLog[]
+  alertLogs      AlertLog[]
+
+  @@index([authProvider, providerId])
+  @@map("users")
+}
+
+model Child {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  name          String?  @db.VarChar(50)
+  ageGroup      AgeGroup @map("age_group")
+  needsStroller Boolean  @default(false) @map("needs_stroller")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("children")
+}
+
+model Place {
+  id                String        @id @db.VarChar(50)
+  name              String        @db.VarChar(100)
+  category          PlaceCategory
+  source            DataSource
+  sourceId          String        @map("source_id") @db.VarChar(100)
+  lat               Decimal       @db.Decimal(10, 7)
+  lng               Decimal       @db.Decimal(10, 7)
+  address           String?       @db.VarChar(200)
+  hasNursing        Boolean       @default(false) @map("has_nursing")
+  hasStrollerAccess Boolean       @default(false) @map("has_stroller_access")
+  hasKidsRestroom   Boolean       @default(false) @map("has_kids_restroom")
+  hasStore          Boolean       @default(false) @map("has_store")
+  facilityNote      String?       @map("facility_note") @db.Text
+  minAge            Int           @default(0) @map("min_age")
+  thumbnailUrl      String?       @map("thumbnail_url") @db.VarChar(500)
+  isOutdoor         Boolean       @default(true) @map("is_outdoor")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+  alerts            Alert[]
+  favorites         Favorite[]
+  visitLogs         VisitLog[]
+
+  @@map("places")
+}
+
+model Alert {
+  id             String       @id @default(uuid())
+  userId         String       @map("user_id")
+  placeId        String       @map("place_id") @db.VarChar(50)
+  threshold      Int          @default(3)
+  channel        AlertChannel @default(push)
+  isActive       Boolean      @default(true) @map("is_active")
+  activeFrom     String       @default("08:00") @map("active_from") @db.VarChar(5)
+  activeUntil    String       @default("20:00") @map("active_until") @db.VarChar(5)
+  lastSentAt     DateTime?    @map("last_sent_at")
+  dailySentCount Int          @default(0) @map("daily_sent_count")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place          Place        @relation(fields: [placeId], references: [id])
+  alertLogs      AlertLog[]
+
+  @@unique([userId, placeId])
+  @@index([isActive, placeId])
+  @@map("alerts")
+}
+
+model AlertLog {
+  id           String         @id @default(uuid())
+  alertId      String         @map("alert_id")
+  userId       String         @map("user_id")
+  placeId      String         @map("place_id") @db.VarChar(50)
+  channel      AlertChannel
+  status       AlertLogStatus
+  scoreAtSend  Int            @map("score_at_send")
+  errorMessage String?        @map("error_message") @db.Text
+  sentAt       DateTime       @default(now()) @map("sent_at")
+  alert        Alert          @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sentAt])
+  @@map("alert_logs")
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  placeId   String   @map("place_id") @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place     Place    @relation(fields: [placeId], references: [id])
+
+  @@unique([userId, placeId])
+  @@map("favorites")
+}
+
+model VisitLog {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  placeId      String   @map("place_id") @db.VarChar(50)
+  scoreAtVisit Int      @map("score_at_visit")
+  viaAlert     Boolean  @default(false) @map("via_alert")
+  visitedAt    DateTime @default(now()) @map("visited_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  place        Place    @relation(fields: [placeId], references: [id])
+
+  @@index([userId, visitedAt])
+  @@map("visit_logs")
+}
