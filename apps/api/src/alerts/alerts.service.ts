@@ -92,7 +92,6 @@ export class AlertsService {
       data: {
         isActive: dto.isActive,
         threshold: dto.threshold,
-        channel: dto.channel,
         activeFrom: dto.activeFrom,
         activeUntil: dto.activeUntil,
       },

@@ -23,10 +23,8 @@ export class CreateAlertDto {
   @Max(5)
   threshold?: number = 3;
 
-  @ApiPropertyOptional({ enum: AlertChannel, default: 'push' })
-  @IsOptional()
-  @IsEnum(AlertChannel)
-  channel?: AlertChannel = AlertChannel.push;
+  // push only (FCM)
+  readonly channel: AlertChannel = AlertChannel.push;
 
   @ApiPropertyOptional({ example: '08:00' })
   @IsOptional()
@@ -52,10 +50,7 @@ export class UpdateAlertDto {
   @Max(5)
   threshold?: number;
 
-  @ApiPropertyOptional({ enum: AlertChannel })
-  @IsOptional()
-  @IsEnum(AlertChannel)
-  channel?: AlertChannel;
+  // channel is always push
 
   @ApiPropertyOptional({ example: '08:00' })
   @IsOptional()

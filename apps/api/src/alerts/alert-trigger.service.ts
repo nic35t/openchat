@@ -32,7 +32,7 @@ export class AlertTriggerService {
       where: { isActive: true },
       include: {
         place: { select: { name: true } },
-        user: { select: { pushToken: true, kakaoChannel: true } },
+        user: { select: { pushToken: true } },
       },
     });
 
@@ -97,7 +97,6 @@ export class AlertTriggerService {
           }
         }
 
-        // 발송 큐에 추가 (동기 처리 - 실제 운영에서는 Bull Queue 사용)
         void this.sender
           .send({
             userId: alert.userId,
@@ -105,10 +104,8 @@ export class AlertTriggerService {
             placeId: alert.placeId,
             placeName: alert.place.name,
             currentScore: score,
-            channel: alert.channel,
             estimatedUntil,
             pushToken: alert.user.pushToken,
-            kakaoChannel: alert.user.kakaoChannel,
           })
           .catch((err) => this.logger.error(`Sender error for alert ${alert.id}: ${String(err)}`));
 
