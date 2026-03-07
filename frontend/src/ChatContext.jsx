@@ -6,7 +6,8 @@ const ChatContext = createContext();
 
 export const useChat = () => useContext(ChatContext);
 
-const socket = io(process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : '/');
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3000';
+const socket = io(SOCKET_URL);
 
 export const ChatProvider = ({ children }) => {
   const [username, setUsername] = useState('Anonymous');

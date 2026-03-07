@@ -6,8 +6,5 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'build',
-    rollupOptions: {
-      external: ['firebase/auth', 'emoji-picker-react', 'socket.io-client', 'firebase/app']
-    }
   }
 })
