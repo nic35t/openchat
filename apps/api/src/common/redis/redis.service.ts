@@ -14,6 +14,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     this.client = new Redis(url, {
       lazyConnect: true,
       maxRetriesPerRequest: 3,
+      tls: url.startsWith('rediss://') ? {} : undefined,
     });
     this.client.on('error', (err) =>
       this.logger.error('Redis connection error', err),

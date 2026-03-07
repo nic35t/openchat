@@ -4,7 +4,6 @@ import { AlertsService } from './alerts.service';
 import { AlertTriggerService } from './alert-trigger.service';
 import { AlertSenderService } from './alert-sender.service';
 import { FcmSenderService } from './fcm-sender.service';
-import { KakaoSenderService } from './kakao-sender.service';
 
 @Module({
   controllers: [AlertsController],
@@ -13,7 +12,6 @@ import { KakaoSenderService } from './kakao-sender.service';
     AlertTriggerService,
     AlertSenderService,
     FcmSenderService,
-    KakaoSenderService,
   ],
 })
 export class AlertsModule {}
